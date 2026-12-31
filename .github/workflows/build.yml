@@ -13,28 +13,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '25'
       - name: Gradle build
         run: ./gradlew test --no-daemon
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: steam-cleaner-reports
+          path: steam-cleaner/build/reports/*
   build-native:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - uses: graalvm/setup-graalvm@v1
         with:
-          java-version: '23.0.1'
+          java-version: '25.0.1'
           distribution: 'graalvm-community'
       - name: Gradle native test
         run: ./gradlew nativeTest --no-daemon
       - name: Gradle native test
         run: ./gradlew :steam-cleaner:nativeCompile --no-daemon
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: steam-cleaner-reports-native
+          path: steam-cleaner/build/reports/*
