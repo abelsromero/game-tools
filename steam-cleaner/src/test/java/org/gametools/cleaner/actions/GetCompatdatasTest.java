@@ -68,13 +68,14 @@ class GetCompatdatasTest {
         assertThat(lines[3]).startsWith("2          (uninstalled)             0 MB");
         assertThat(lines[4]).startsWith("3          (uninstalled)             0 MB");
         assertThat(lines[5]).startsWith("4          Game-04");
-        assertThat(lines[6]).isEmpty();
-        assertThat(lines[7]).matches("= Library /tmp/game-tools-\\d+");
-        assertThat(lines[8]).startsWith("5          Game-05");
-        assertThat(lines[9]).startsWith("6          (uninstalled)             0 MB");
-        assertThat(lines[10]).startsWith("7          (uninstalled)             0 MB");
-        assertThat(lines[11]).startsWith("8          Game-08");
-        assertThat(lines).hasSize(12);
+        assertThat(lines[6]).startsWith("3220786862 (uninstalled)             0 MB");
+        assertThat(lines[7]).isEmpty();
+        assertThat(lines[8]).matches("= Library /tmp/game-tools-\\d+");
+        assertThat(lines[9]).startsWith("5          Game-05");
+        assertThat(lines[10]).startsWith("6          (uninstalled)             0 MB");
+        assertThat(lines[11]).startsWith("7          (uninstalled)             0 MB");
+        assertThat(lines[12]).startsWith("8          Game-08");
+        assertThat(lines).hasSize(13);
     }
 
     @Test
