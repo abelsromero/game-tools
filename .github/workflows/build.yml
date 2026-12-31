@@ -38,7 +38,7 @@ jobs:
           fetch-depth: 1
       - uses: graalvm/setup-graalvm@v1
         with:
-          java-version: '25.0.1'
+          version: '25i-latest'
           distribution: 'graalvm-community'
       - name: Gradle native test
         run: ./gradlew nativeTest --no-daemon
