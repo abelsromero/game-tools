@@ -19,7 +19,7 @@ public class GetLibraries implements ActionRunner {
 
         if (drives.isEmpty()) {
             System.out.println("No libraries found");
-            System.exit(0);
+            return;
         } else {
             System.out.println("Found: " + drives.size());
         }
