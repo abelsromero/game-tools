@@ -4,6 +4,7 @@ import org.gametools.cleaner.App;
 import org.gametools.cleaner.StorageDrive;
 import org.gametools.testing.TestLibraryTemplate;
 import org.gametools.testing.TestResource;
+import org.gametools.utilities.Shortcut;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,7 @@ class GetAppTest {
             new StorageDrive("1", storeDrive2.root())
         ));
 
-        final ActionRunner actionRunner = new GetApp(fakeStorageLocator, it -> fakeAppsRepository(apps), 1L);
+        final ActionRunner actionRunner = new GetApp(fakeShortcutsReader(List.of()), fakeStorageLocator, fakeInstalledApps(fakeStorageLocator, apps), 1L);
 
         actionRunner.run();
 
@@ -69,7 +70,7 @@ class GetAppTest {
             new StorageDrive("1", "/mount/other/games")
         ));
 
-        final ActionRunner actionRunner = new GetApp(fakeStorageLocator, it -> fakeAppsRepository(apps), 1L);
+        final ActionRunner actionRunner = new GetApp(fakeShortcutsReader(List.of()), fakeStorageLocator, fakeInstalledApps(fakeStorageLocator, apps), 1L);
 
         actionRunner.run();
 
@@ -80,4 +81,54 @@ class GetAppTest {
             """);
     }
 
+    @Test
+    void should_return_a_non_steam_app() {
+        final var storeDrive = new TestLibraryTemplate(TestResource.fromFile("steam-drive"))
+            .create()
+            .addCompadata(3220786862L)
+            .get();
+        final var fakeStorageLocator = fakeStorageLocator(List.of(
+            new StorageDrive("0", storeDrive.root())
+        ));
+        final var shortcuts = List.of(new Shortcut(-1074180434, "RetroArch", "/usr/bin/retroarch", ""));
+
+        final ActionRunner actionRunner = new GetApp(fakeShortcutsReader(shortcuts),
+            fakeStorageLocator,
+            fakeInstalledApps(fakeStorageLocator, List.of()),
+            3220786862L);
+
+        actionRunner.run();
+
+        assertThat(output.getOutput()).matches("""
+            Id:         3220786862
+            Name:       \\(non-steam\\) RetroArch
+            Location:   /usr/bin/retroarch
+            Compatdata: /tmp/game-tools-\\d+/steamapps/compatdata/3220786862 \\(0 MB\\)
+            """);
+    }
+
+    @Test
+    void should_return_a_non_steam_app_without_compatdata() {
+        final var storeDrive = new TestLibraryTemplate(TestResource.fromFile("steam-drive"))
+            .create()
+            .get();
+        final var fakeStorageLocator = fakeStorageLocator(List.of(
+            new StorageDrive("0", storeDrive.root())
+        ));
+        final var shortcuts = List.of(new Shortcut(-1074180434, "RetroArch", "/usr/bin/retroarch", ""));
+
+        final ActionRunner actionRunner = new GetApp(fakeShortcutsReader(shortcuts),
+            fakeStorageLocator,
+            fakeInstalledApps(fakeStorageLocator, List.of()),
+            3220786862L);
+
+        actionRunner.run();
+
+        assertThat(output.getOutput()).matches("""
+            Id:         3220786862
+            Name:       \\(non-steam\\) RetroArch
+            Location:   /usr/bin/retroarch
+            Compatdata: \\(none\\)
+            """);
+    }
 }

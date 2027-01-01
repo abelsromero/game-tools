@@ -1,32 +1,32 @@
 package org.gametools.cleaner.actions;
 
 import org.gametools.cleaner.App;
-import org.gametools.cleaner.AppsRepository;
+import org.gametools.cleaner.InstalledApps;
 import org.gametools.cleaner.StorageDrive;
-import org.gametools.cleaner.StorageLocator;
+import org.gametools.utilities.Shortcut;
+import org.gametools.utilities.ShortcutsReader;
 
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 public class GetApps implements ActionRunner {
 
-    private final StorageLocator storageLocator;
-    private final Function<StorageDrive, AppsRepository> appsRepositoryFactory;
+    private final ShortcutsReader shortcutsReader;
+    private final InstalledApps installedApps;
 
-    public GetApps(StorageLocator storageLocator,
-                   Function<StorageDrive, AppsRepository> appsRepositoryFactory) {
-        this.storageLocator = storageLocator;
-        this.appsRepositoryFactory = appsRepositoryFactory;
+    public GetApps(ShortcutsReader shortcutsReader,
+                   InstalledApps installedApps) {
+        this.shortcutsReader = shortcutsReader;
+        this.installedApps = installedApps;
     }
 
     @Override
     public void run() {
-        final Map<String, List<App>> installedApps = getInstalledApps();
+        final Map<StorageDrive, List<App>> appsByDrive = installedApps.getAppsByDrive();
+        final List<Shortcut> shortcuts = shortcutsReader.readUserShortcuts();
 
-        int count = installedApps.values().stream().map(List::size).reduce(0, Integer::sum);
+        int count = appsByDrive.values().stream().map(List::size).reduce(0, Integer::sum) + shortcuts.size();
         if (count == 0) {
             System.out.println("No apps found");
             return;
@@ -34,24 +34,23 @@ public class GetApps implements ActionRunner {
             System.out.println("Found: " + count);
         }
 
-        installedApps.forEach((key, value) -> {
+        appsByDrive.forEach((drive, apps) -> {
             System.out.println();
-            System.out.printf("= Library %s%n", key);
-            value.stream()
+            System.out.printf("= Library %s%n", drive.path());
+            apps.stream()
                 .sorted(Comparator.comparing(App::name))
                 .forEach(app -> {
                     app.printSummary();
                 });
         });
+
+        if (!shortcuts.isEmpty()) {
+            System.out.println();
+            System.out.println("= Non-Steam");
+            shortcuts.stream()
+                .sorted(Comparator.comparing(Shortcut::appName))
+                .forEach(shortcut -> System.out.printf("%-10d %-10s%n", shortcut.getShortcutId(), shortcut.appName()));
+        }
     }
 
-    // TODO this should be part of AppsRepository ?
-    private Map<String, List<App>> getInstalledApps() {
-        final Map<String, List<App>> installedApps = new HashMap<>();
-        for (StorageDrive drive : storageLocator.getDrives()) {
-            AppsRepository appsRepository = appsRepositoryFactory.apply(drive);
-            installedApps.put(drive.path(), appsRepository.getApps());
-        }
-        return installedApps;
-    }
 }
