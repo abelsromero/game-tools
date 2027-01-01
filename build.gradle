@@ -26,5 +26,16 @@ subprojects {
         useJUnitPlatform()
     }
 
+    pluginManager.withPlugin('org.graalvm.buildtools.native') {
+        graalvmNative {
+            binaries {
+                // Compiles faster (-Ob). Only for the test executables, not for the release executable.
+                named('test') {
+                    quickBuild = true
+                }
+            }
+        }
+    }
+
 }
 
