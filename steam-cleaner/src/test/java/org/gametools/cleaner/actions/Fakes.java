@@ -1,12 +1,15 @@
 package org.gametools.cleaner.actions;
 
 import org.gametools.cleaner.App;
-import org.gametools.cleaner.AppsRepository;
+import org.gametools.cleaner.InstalledApps;
 import org.gametools.cleaner.StorageDrive;
 import org.gametools.cleaner.StorageLocator;
+import org.gametools.utilities.Shortcut;
+import org.gametools.utilities.ShortcutsReader;
 
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
 class Fakes {
 
@@ -18,21 +21,28 @@ class Fakes {
         };
     }
 
-    static AppsRepository fakeAppsRepository(List<App> expected) {
-
-        return new AppsRepository("/fake/path") {
-            public List<App> getApps() {
-                return expected;
-            }
-
-            public Optional<App> getApp(Long appId) {
-                return expected.stream().filter(app -> app.id().equals(appId)).findFirst();
+    static InstalledApps fakeInstalledApps(StorageLocator storageLocator, List<App> expected) {
+        return new InstalledApps(storageLocator) {
+            @Override
+            public Map<StorageDrive, List<App>> getAppsByDrive() {
+                final Map<StorageDrive, List<App>> apps = new LinkedHashMap<>();
+                storageLocator.getDrives().forEach(drive -> apps.put(drive, expected));
+                return apps;
             }
         };
     }
 
     static App app(long id) {
         return new App(id, "Game-0" + id, "path/game/0" + id);
+    }
+
+    static ShortcutsReader fakeShortcutsReader(List<Shortcut> shortcuts) {
+        return new ShortcutsReader() {
+            @Override
+            public List<Shortcut> readUserShortcuts() {
+                return shortcuts;
+            }
+        };
     }
 
 }

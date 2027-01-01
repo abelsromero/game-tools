@@ -1,12 +1,9 @@
 package org.gametools.cleaner.actions;
 
-import org.gametools.cleaner.AppsRepository;
-import org.gametools.cleaner.StorageDrive;
+import org.gametools.cleaner.InstalledApps;
 import org.gametools.cleaner.StorageLocator;
 import org.gametools.utilities.ShortcutsReader;
 import org.gametools.utilities.SteamPaths;
-
-import java.util.function.Function;
 
 public class RunnerResolver {
 
@@ -25,11 +22,12 @@ public class RunnerResolver {
         if (action.instanceId() == null) {
             return new GetApps(
                 Factories.getShortcutsReader(),
-                Factories.getStorageLocator(),
-                Factories.getAppsRepositoryFactory());
+                Factories.getInstalledApps());
         } else {
-            return new GetApp(Factories.getStorageLocator(),
-                Factories.getAppsRepositoryFactory(),
+            return new GetApp(
+                Factories.getShortcutsReader(),
+                Factories.getStorageLocator(),
+                Factories.getInstalledApps(),
                 mapId(action.instanceId()));
         }
     }
@@ -39,10 +37,12 @@ public class RunnerResolver {
             return new GetCompatdatas(
                 Factories.getShortcutsReader(),
                 Factories.getStorageLocator(),
-                Factories.getAppsRepositoryFactory());
+                Factories.getInstalledApps());
         } else {
-            return new GetCompatdata(Factories.getStorageLocator(),
-                Factories.getAppsRepositoryFactory(),
+            return new GetCompatdata(
+                Factories.getShortcutsReader(),
+                Factories.getStorageLocator(),
+                Factories.getInstalledApps(),
                 mapId(action.instanceId()));
         }
     }
@@ -61,8 +61,8 @@ public class RunnerResolver {
             return new StorageLocator(SteamPaths.libraryFolders().toString());
         }
 
-        private static Function<StorageDrive, AppsRepository> getAppsRepositoryFactory() {
-            return storageDrive -> new AppsRepository(storageDrive.path());
+        private static InstalledApps getInstalledApps() {
+            return new InstalledApps(getStorageLocator());
         }
     }
 }

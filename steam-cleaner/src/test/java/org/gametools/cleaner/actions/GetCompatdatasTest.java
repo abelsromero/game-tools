@@ -56,7 +56,7 @@ class GetCompatdatasTest {
             new StorageDrive("0", storeDrive1.root()),
             new StorageDrive("1", storeDrive2.root())
         ));
-        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, it -> fakeAppsRepository(apps));
+        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, fakeInstalledApps(fakeStorageLocator, apps));
 
         actionRunner.run();
 
@@ -90,7 +90,7 @@ class GetCompatdatasTest {
         final var fakeStorageLocator = fakeStorageLocator(List.of(
             new StorageDrive("0", storeDrive1.root())
         ));
-        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, it -> fakeAppsRepository(apps));
+        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, fakeInstalledApps(fakeStorageLocator, apps));
         actionRunner.run();
 
         final String output = this.output.getOutput();
@@ -106,7 +106,7 @@ class GetCompatdatasTest {
     void should_return_zero_libraries() {
         final List<App> apps = List.of();
         final var fakeStorageLocator = fakeStorageLocator(List.of());
-        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, it -> fakeAppsRepository(apps));
+        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, fakeInstalledApps(fakeStorageLocator, apps));
 
         actionRunner.run();
 
@@ -119,7 +119,7 @@ class GetCompatdatasTest {
     void should_return_comptdata_not_found() {
         final List<App> apps = List.of();
         final var fakeStorageLocator = fakeStorageLocator(List.of());
-        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, it -> fakeAppsRepository(apps));
+        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, fakeInstalledApps(fakeStorageLocator, apps));
 
         actionRunner.run();
 
@@ -135,7 +135,7 @@ class GetCompatdatasTest {
         final var fakeStorageLocator = fakeStorageLocator(List.of(
             new StorageDrive("0", storeDrive1.root())
         ));
-        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, it -> fakeAppsRepository(apps));
+        final var actionRunner = new GetCompatdatas(shortcutsReader, fakeStorageLocator, fakeInstalledApps(fakeStorageLocator, apps));
 
         actionRunner.run();
 

@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class ShortcutsReader {
 
@@ -22,6 +23,12 @@ public class ShortcutsReader {
         }
     }
 
+    public Optional<Shortcut> findUserShortcut(long shortcutId) {
+        return readUserShortcuts().stream()
+            .filter(shortcut -> shortcut.getShortcutId() == shortcutId)
+            .findFirst();
+    }
+
     public List<Shortcut> read(Path path) {
         try {
             final Path configPath = path.resolve("shortcuts.vdf");
@@ -30,7 +37,7 @@ public class ShortcutsReader {
                 return Collections.emptyList();
             }
 
-            final List<String> requiredProperties = List.of("appid", "AppName", "LaunchOptions");
+            final List<String> requiredProperties = List.of("appid", "AppName", "Exe", "LaunchOptions");
             List<Map<String, Object>> maps = binaryVdfParser.parse(configPath, requiredProperties).get("shortcuts");
 
             if (maps == null) {
@@ -42,13 +49,22 @@ public class ShortcutsReader {
                 .map(entry -> {
                     int appId = (int) entry.get("appid");
                     String appName = entry.get("AppName").toString();
+                    String exe = removeQuotes(entry.getOrDefault("Exe", "").toString());
                     String launchOptions = entry.get("LaunchOptions").toString();
-                    return new Shortcut(appId, appName, launchOptions);
+                    return new Shortcut(appId, appName, exe, launchOptions);
                 })
                 .toList();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    // Steam can write the path between double quotes
+    static String removeQuotes(String value) {
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            return value.substring(1, value.length() - 1);
+        }
+        return value;
     }
 
 }

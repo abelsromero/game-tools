@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-// TODO make CompositeAppRepository to handle multiple repositories together
 public class AppsRepository {
 
     private static final String APPS_DIR = "steamapps";

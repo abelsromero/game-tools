@@ -32,6 +32,14 @@ class ShortcutsReaderTest {
     }
 
     @Test
+    void should_remove_quotes_around_value() {
+        assertThat(ShortcutsReader.removeQuotes("\"/usr/bin/my app\"")).isEqualTo("/usr/bin/my app");
+        assertThat(ShortcutsReader.removeQuotes("/usr/bin/app")).isEqualTo("/usr/bin/app");
+        assertThat(ShortcutsReader.removeQuotes("\"")).isEqualTo("\"");
+        assertThat(ShortcutsReader.removeQuotes("")).isEmpty();
+    }
+
+    @Test
     void should_read() {
         final Path path = Path.of(fromFile("userdata"));
 
@@ -39,8 +47,8 @@ class ShortcutsReaderTest {
 
         assertThat(result)
             .containsExactlyInAnyOrder(
-                new Shortcut(-1074180434, "MnM Launcher", ""),
-                new Shortcut(-185686590, "MnM", "--token 123")
+                new Shortcut(-1074180434, "MnM Launcher", "/media/games/mnmlauncher/MnMLauncher.exe", ""),
+                new Shortcut(-185686590, "MnM", "/media/games/mnmlauncher/mnm/mnm.exe", "--token 123")
             );
     }
 

@@ -1,38 +1,41 @@
 package org.gametools.cleaner.actions;
 
 import org.gametools.cleaner.App;
-import org.gametools.cleaner.AppsRepository;
+import org.gametools.cleaner.InstalledApps;
 import org.gametools.cleaner.StorageDrive;
 import org.gametools.cleaner.StorageLocator;
 import org.gametools.utilities.FileUtils;
 import org.gametools.utilities.Pair;
+import org.gametools.utilities.Shortcut;
+import org.gametools.utilities.ShortcutsReader;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 
 public class GetCompatdata implements ActionRunner {
 
+    private final ShortcutsReader shortcutsReader;
     private final StorageLocator storageLocator;
-    private final Function<StorageDrive, AppsRepository> appsRepositoryFactory;
+    private final InstalledApps installedApps;
     private final Long instanceId;
 
-    public GetCompatdata(StorageLocator storageLocator,
-                         Function<StorageDrive, AppsRepository> appsRepositoryFactory,
+    public GetCompatdata(ShortcutsReader shortcutsReader,
+                         StorageLocator storageLocator,
+                         InstalledApps installedApps,
                          Long instanceId) {
+        this.shortcutsReader = shortcutsReader;
         this.storageLocator = storageLocator;
-        this.appsRepositoryFactory = appsRepositoryFactory;
+        this.installedApps = installedApps;
         this.instanceId = instanceId;
     }
 
     @Override
     public void run() {
-        final Map<Long, App> installedApps = getInstalledApps();
+        final Map<Long, App> appsById = installedApps.getAppsById();
 
         for (StorageDrive drive : storageLocator.getDrives()) {
             try {
@@ -46,9 +49,14 @@ public class GetCompatdata implements ActionRunner {
 
                 if (first.isPresent()) {
                     long appId = (long) first.get().key();
-                    App app = installedApps.get(appId);
+                    App app = appsById.get(appId);
                     if (app != null) {
                         app.printDetails(drive);
+                        return;
+                    }
+                    Optional<Shortcut> shortcut = shortcutsReader.findUserShortcut(appId);
+                    if (shortcut.isPresent()) {
+                        ShortcutPrinter.printDetails(shortcut.get(), Optional.of((Path) first.get().value()));
                     } else {
                         System.out.printf("%-11s %d%n", "Id:", appId);
                         System.out.printf("%-11s %s%n", "Name:", "(unknown)");
@@ -62,18 +70,6 @@ public class GetCompatdata implements ActionRunner {
             }
         }
         System.out.println("No compatdata found");
-    }
-
-    // TODO this should be part of AppsRepository ?
-    private Map<Long, App> getInstalledApps() {
-        final Map<Long, App> installedApps = new HashMap<>();
-        for (StorageDrive drive : storageLocator.getDrives()) {
-            AppsRepository appsRepository = appsRepositoryFactory.apply(drive);
-            for (App app : appsRepository.getApps()) {
-                installedApps.put(app.id(), app);
-            }
-        }
-        return installedApps;
     }
 
     private static long extractId(Path path) {
