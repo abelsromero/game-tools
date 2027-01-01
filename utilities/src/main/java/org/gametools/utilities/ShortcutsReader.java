@@ -1,5 +1,6 @@
 package org.gametools.utilities;// ShortcutsVdfParser.java
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,14 @@ public class ShortcutsReader {
     private final BinaryVdfParser binaryVdfParser = new BinaryVdfParser();
 
     public ShortcutsReader() {}
+
+    public List<Shortcut> readUserShortcuts() {
+        try {
+            return read(SteamPaths.userData().resolve("config"));
+        } catch (FileNotFoundException e) {
+            return Collections.emptyList();
+        }
+    }
 
     public List<Shortcut> read(Path path) {
         try {

@@ -23,7 +23,9 @@ public class RunnerResolver {
 
     private ActionRunner buildGetAppsActionRunner(Action action) {
         if (action.instanceId() == null) {
-            return new GetApps(Factories.getStorageLocator(),
+            return new GetApps(
+                Factories.getShortcutsReader(),
+                Factories.getStorageLocator(),
                 Factories.getAppsRepositoryFactory());
         } else {
             return new GetApp(Factories.getStorageLocator(),

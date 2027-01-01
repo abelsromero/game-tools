@@ -4,6 +4,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 
 public class SteamPaths {
 
@@ -18,16 +19,22 @@ public class SteamPaths {
 
     public static Path userData() throws FileNotFoundException {
         // Ask user id as input
-        Path userData = home().resolve(USER_DATA);
+        return userData(home().resolve(USER_DATA));
+    }
+
+    static Path userData(Path userData) throws FileNotFoundException {
         if (!Files.exists(userData)) {
             throw new FileNotFoundException(userData.toString());
         }
-        try {
-            return Files.list(userData)
+        try (Stream<Path> users = Files.list(userData)) {
+            // Steam uses the folder "0" when no user is logged in
+            return users
                 .filter(Files::isDirectory)
-                .filter(path -> !path.getFileName().equals("0"))
+                .filter(path -> !path.getFileName().toString().equals("0"))
                 .findFirst()
-                .get();
+                .orElseThrow(() -> new FileNotFoundException("No Steam user in " + userData));
+        } catch (FileNotFoundException e) {
+            throw e;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

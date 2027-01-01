@@ -4,6 +4,8 @@ import org.gametools.cleaner.App;
 import org.gametools.cleaner.AppsRepository;
 import org.gametools.cleaner.StorageDrive;
 import org.gametools.cleaner.StorageLocator;
+import org.gametools.utilities.Shortcut;
+import org.gametools.utilities.ShortcutsReader;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,11 +15,14 @@ import java.util.function.Function;
 
 public class GetApps implements ActionRunner {
 
+    private final ShortcutsReader shortcutsReader;
     private final StorageLocator storageLocator;
     private final Function<StorageDrive, AppsRepository> appsRepositoryFactory;
 
-    public GetApps(StorageLocator storageLocator,
+    public GetApps(ShortcutsReader shortcutsReader,
+                   StorageLocator storageLocator,
                    Function<StorageDrive, AppsRepository> appsRepositoryFactory) {
+        this.shortcutsReader = shortcutsReader;
         this.storageLocator = storageLocator;
         this.appsRepositoryFactory = appsRepositoryFactory;
     }
@@ -25,8 +30,9 @@ public class GetApps implements ActionRunner {
     @Override
     public void run() {
         final Map<String, List<App>> installedApps = getInstalledApps();
+        final List<Shortcut> shortcuts = shortcutsReader.readUserShortcuts();
 
-        int count = installedApps.values().stream().map(List::size).reduce(0, Integer::sum);
+        int count = installedApps.values().stream().map(List::size).reduce(0, Integer::sum) + shortcuts.size();
         if (count == 0) {
             System.out.println("No apps found");
             return;
@@ -43,6 +49,14 @@ public class GetApps implements ActionRunner {
                     app.printSummary();
                 });
         });
+
+        if (!shortcuts.isEmpty()) {
+            System.out.println();
+            System.out.println("= Non-Steam");
+            shortcuts.stream()
+                .sorted(Comparator.comparing(Shortcut::appName))
+                .forEach(shortcut -> System.out.printf("%-10d %-10s%n", shortcut.getShortcutId(), shortcut.appName()));
+        }
     }
 
     // TODO this should be part of AppsRepository ?
